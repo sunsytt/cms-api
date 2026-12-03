@@ -1,0 +1,202 @@
+{
+  "blog": {
+    "name": "Frontend Diary",
+    "slug": "frontend-diary",
+    "description": "Frontend Diary: apuntes de desarrollo Frontend, SEO técnico y proyectos reales, incluyendo Funlish.",
+    "site_url": null
+  },
+  "projects": [
+    {
+      "title": "Funlish",
+      "description": "Plataforma gamificada para el reforzamiento de inglés a nivel universitario, desarrollada como proyecto integrador en equipo de cuatro personas.",
+      "image_url": "/images/funlish.png",
+      "technologies": [
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "Axios",
+        "React Router",
+        "Javalin",
+        "MySQL"
+      ],
+      "role": "Desarrollo del frontend del estudiante: motor de juego para actividades tipo trivia y scramble, timers, progreso en localStorage y panel de perfil con gráficas de desempeño.",
+      "learnings": "Integrar frontend y backend en un proyecto real de equipo, diagnosticar bugs de integración (estado no derivado de la URL, módulos parcialmente simulados) y preparar la defensa técnica a partir del código real.",
+      "featured": true,
+      "position": 0
+    },
+    {
+      "title": "Buscador de novelas (Android)",
+      "description": "Proyecto personal para aprender Android y Kotlin desde cero, construyendo una app que busca y muestra información de novelas.",
+      "image_url": "/images/appNovela.jpg",
+      "technologies": [
+        "Kotlin",
+        "Android SDK",
+        "Retrofit"
+      ],
+      "role": "Proyecto individual, fuera de Funlish, para aprender desarrollo Android desde cero.",
+      "learnings": "Fundamentos de Kotlin, consumo de APIs con Retrofit y el ciclo de vida de una app Android.",
+      "featured": true,
+      "position": 1
+    }
+  ],
+  "landing": {
+    "site_title": "Katia · Desarrollo Frontend",
+    "meta_description": "Katia, estudiante de la UPChiapas especializada en desarrollo Frontend, autora de Frontend Diary.",
+    "hero_title": "Interfaces claras, construidas paso a paso",
+    "hero_text": "Soy Katia, estudiante de la UPChiapas especializada en desarrollo Frontend. Documento lo que aprendo en Frontend Diary.",
+    "hero_primary_label": "Ver mis proyectos",
+    "hero_secondary_label": "Contacto",
+    "about_title": "Sobre mí",
+    "about_paragraphs": [
+      "Soy estudiante de Tecnologías de la Información e Innovación Digital en la Universidad Politécnica de Chiapas y me especializo en desarrollo Frontend.",
+      "Apasionada por crear soluciones digitales que combinen funcionalidad, diseño y una buena experiencia de usuario.",
+      "Me interesa especialmente el desarrollo web y el frontend, aunque también estoy construyendo experiencia en backend, bases de datos, aplicaciones móviles y desarrollo de software."
+    ],
+    "contact_title": "Contacto",
+    "contact_text": "Si quieres colaborar, revisar mi código o conversar sobre frontend, escríbeme.",
+    "footer_text": "Katia · Universidad Politécnica de Chiapas",
+    "tech_groups": [
+      {
+        "name": "Web",
+        "items": [
+          "React",
+          "Tailwind",
+          "Astro",
+          "SEO técnico"
+        ]
+      },
+      {
+        "name": "Android",
+        "items": [
+          "Kotlin",
+          "Jetpack Compose",
+          "StateFlow",
+          "Retrofit",
+          "MVVM"
+        ]
+      },
+      {
+        "name": "Base y flujo de trabajo",
+        "items": [
+          "Java",
+          "Diagramas UML",
+          "GitHub"
+        ]
+      },
+      {
+        "name": "Aprendiendo ahora",
+        "is_learning_now": true,
+        "items": [
+          "Kotlin",
+          "Android SDK",
+          "Retrofit",
+          "Jetpack Compose",
+          "StateFlow"
+        ]
+      }
+    ],
+    "timeline_entries": [
+      {
+        "date_label": "2025",
+        "title": "Estructura de Datos",
+        "description": "Prácticas con arreglos en Java a partir de diagramas UML."
+      },
+      {
+        "date_label": "2025–2026",
+        "title": "Funlish",
+        "description": "Frontend de estudiante en equipo de cuatro: motor de juego, timers, progreso y perfil."
+      },
+      {
+        "date_label": "2026",
+        "title": "Android desde cero",
+        "description": "App buscadora de novelas con Kotlin y Retrofit."
+      },
+      {
+        "date_label": "2026",
+        "title": "App de lista de tareas",
+        "description": "App Android con Jetpack Compose, StateFlow y MVVM. Organiza tareas por categoría y prioridad."
+      },
+      {
+        "date_label": "2026",
+        "title": "Frontend Diary",
+        "description": "Hecho con Astro, Tailwind y SEO técnico."
+      }
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/sunsytt",
+        "detail": "github.com/sunsytt"
+      },
+      {
+        "label": "Correo",
+        "url": "mailto:katialuisanchez.49@gmail.com",
+        "detail": "katialuisanchez.49@gmail.com"
+      }
+    ]
+  },
+  "about": {
+    "meta_description": "Katia, estudiante de la UPChiapas especializada en desarrollo Frontend, autora de Frontend Diary.",
+    "title": "Sobre mí",
+    "intro_paragraphs": [
+      "Soy Katia, estudiante de la Universidad Politécnica de Chiapas. Me especializo en desarrollo Frontend.",
+      "Frontend Diary es donde documento lo que aprendo en el camino — desde el trabajo diario en Funlish hasta experimentos por mi cuenta, como aprender desarrollo Android desde cero."
+    ],
+    "timeline_title": "Línea de tiempo",
+    "timeline": [
+      {
+        "date_label": "2025",
+        "title": "Estructura de Datos",
+        "description": "Prácticas con arreglos en Java partiendo de diagramas de clases UML."
+      },
+      {
+        "date_label": "2025–2026",
+        "title": "Funlish",
+        "description": "Desarrollo del frontend de estudiante en equipo de cuatro: motor de juego, timers, progreso y panel de perfil."
+      },
+      {
+        "date_label": "2026",
+        "title": "Android desde cero",
+        "description": "Aprendiendo Kotlin y Retrofit construyendo una app buscadora de novelas por mi cuenta."
+      },
+      {
+        "date_label": "2026",
+        "title": "App de lista de tareas",
+        "description": "App Android para la materia de móviles hecha con Jetpack Compose y StateFlow, con arquitectura MVVM (UI y ViewModel). Organiza las tareas por categorías (Estudios, Trabajo, Personal y Hogar) en tarjetas con color según la prioridad y un botón flotante para agregar notas."
+      },
+      {
+        "date_label": "2026",
+        "title": "Frontend Diary",
+        "description": "Este sitio: Astro, Tailwind y SEO técnico, documentando lo que voy aprendiendo."
+      }
+    ],
+    "learning_title": "Aprendiendo ahora",
+    "learning_now": [
+      "Kotlin",
+      "Android SDK",
+      "Retrofit",
+      "Jetpack Compose",
+      "StateFlow"
+    ]
+  },
+  "contact": {
+    "meta_description": "Ponte en contacto con Katia, autora de Frontend Diary.",
+    "title": "Contacto",
+    "intro": "Este formulario es solo visual por ahora (sin backend). Si quieres escribirme de verdad, usa alguno de los enlaces de abajo.",
+    "links_intro": "O escríbeme directamente por:",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/sunsytt"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/katia-luis-sanchez-8448ba436"
+      },
+      {
+        "label": "Email",
+        "url": "mailto:katialuisanchez.49@gmail.com"
+      }
+    ]
+  }
+}
