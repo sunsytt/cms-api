@@ -12,6 +12,7 @@ import app.models  # noqa: F401
 from app.clients.builder_client import BuilderClient
 from app.database import Base, get_db
 from app.dependencies import get_builder
+from app.dependencies import get_builder, get_session_factory
 from app.exceptions import ExternalServiceError
 from app.main import app
 
@@ -36,6 +37,7 @@ def client(testing_session):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_session_factory] = lambda: testing_session
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -44,6 +46,8 @@ def client(testing_session):
 class FailingBuilder:
     def build(self, payload: dict) -> dict:
         raise ExternalServiceError("Builder caído")
+    def download(self, path: str) -> bytes:
+        raise ExternalServiceError("Builder caído")
 
 
 @pytest.fixture()
@@ -51,3 +55,6 @@ def failing_builder() -> BuilderClient:
     app.dependency_overrides[get_builder] = lambda: FailingBuilder()
     yield
     app.dependency_overrides.pop(get_builder, None)
+
+    def download(self, path: str) -> bytes:
+        raise ExternalServiceError("Builder caído")    

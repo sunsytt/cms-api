@@ -166,7 +166,7 @@ def test_build_payload_marks_scheduled_as_draft_and_sends_templates(client):
         own = client.get("/api/templates").json()[1]  # editorial
         client.post(url, json={**POST, "slug": "propio", "template_id": own["id"]})
 
-        assert client.post("/api/build", json={"blogId": blog_id}).status_code == 200
+        assert client.post("/api/build", json={"blogId": blog_id}).status_code == 202
     finally:
         app.dependency_overrides.pop(get_builder, None)
 

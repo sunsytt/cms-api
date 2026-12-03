@@ -11,10 +11,16 @@ class Settings(BaseSettings):
     builder_url: str = "http://localhost:8001"
     metrics_url: str = "http://localhost:8002/graphql"
     http_timeout_seconds: float = 60.0
-    # Programador de publicaciones: revisa cada tanto si hay artículos cuya hora ya llegó.
-    # Funciona con UN solo proceso de uvicorn (no uses --workers > 1).
+    # Clave compartida con el Builder (cabecera X-API-Key). Vacía = el Builder no la exige (solo local).
+    builder_api_key: str = ""
+    # Orígenes permitidos por CORS, separados por coma. Ej: https://mi-cms.vercel.app
+    cors_origins: str = "*"
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = 30
+
+    @property
+    def cors_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()] or ["*"]
 
 
 @lru_cache

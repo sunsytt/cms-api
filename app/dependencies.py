@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.clients.builder_client import BuilderClient, get_builder_client
 from app.clients.metrics_client import MetricsClient, get_metrics_client
 from app.config import Settings, get_settings
-from app.database import get_db
+from app.database import SessionLocal, get_db
 from app.repositories.about_repository import AboutRepository
 from app.repositories.blog_repository import BlogRepository
 from app.repositories.build_repository import BuildRepository
@@ -56,6 +56,24 @@ def get_about_service(db: Session = Depends(get_db)) -> AboutService:
 def get_contact_service(db: Session = Depends(get_db)) -> ContactService:
     return ContactService(ContactRepository(db), BlogRepository(db))
 
+def get_session_factory():
+    """Fábrica de sesiones para tareas en segundo plano (los tests la sustituyen)."""
+    return SessionLocal
+
+
+def get_build_runner(
+    factory=Depends(get_session_factory), builder: BuilderClient = Depends(get_builder)
+):
+    """Devuelve la función que ejecuta una generación con su PROPIA sesión de base de datos."""
+
+    def runner(build_id: int, content: dict) -> None:
+        with factory() as db:
+            try:
+                make_build_service(db, builder).execute(build_id, content)
+            except Exception:  # noqa: BLE001  (el error ya quedó guardado en la generación)
+                pass
+
+    return runner
 
 def make_build_service(db: Session, builder: BuilderClient) -> BuildService:
     """Arma el BuildService; lo usan tanto la API como el programador en segundo plano."""

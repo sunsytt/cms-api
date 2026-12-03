@@ -123,9 +123,10 @@ def test_build_with_mock_builder_records_result(client):
     client.put(f"/api/blogs/{blog_id}/landing", json=LANDING)
 
     response = client.post("/api/build", json={"blogId": blog_id})
-    assert response.status_code == 200
-    build = response.json()
-    assert build["blogId"] == blog_id
+    assert response.status_code == 202
+    assert response.json()["blogId"] == blog_id
+    # La generación corre en segundo plano; se consulta hasta que termine.
+    build = client.get(f"/api/build/{response.json()['id']}").json()
     assert build["status"] == "success"
     assert build["result"]["publishedPosts"] == 1
 
@@ -133,11 +134,10 @@ def test_build_with_mock_builder_records_result(client):
     assert len(client.get(f"/api/blogs/{blog_id}/builds").json()) == 1
     assert client.post("/api/build", json={"blogId": 999}).status_code == 404
 
-
-def test_build_failure_is_recorded_and_returns_502(client, failing_builder):
+def test_build_failure_is_recorded(client, failing_builder):
     blog_id = make_blog(client)
     response = client.post("/api/build", json={"blogId": blog_id})
-    assert response.status_code == 502
+    assert response.status_code == 202
 
     builds = client.get(f"/api/blogs/{blog_id}/builds").json()
     assert builds[0]["status"] == "failed"
@@ -238,3 +238,58 @@ def test_build_payload_includes_about_and_contact(client):
     assert received["about"]["timeline"][1]["title"] == "Funlish"
     assert received["about"]["learning_now"] == ["Kotlin", "Retrofit"]
     assert received["contact"]["links"][0]["url"] == "https://github.com/sunsytt"
+
+def test_build_conflict_when_one_is_running(client, testing_session):
+    from app.models.entities import Build
+
+    blog_id = make_blog(client)
+    with testing_session() as db:
+        db.add(Build(blog_id=blog_id, status="running"))
+        db.commit()
+    assert client.post("/api/build", json={"blogId": blog_id}).status_code == 409
+
+
+def test_stale_running_build_is_replaced(client, testing_session):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models.entities import Build
+
+    blog_id = make_blog(client)
+    with testing_session() as db:
+        db.add(Build(blog_id=blog_id, status="running",
+                     requested_at=datetime.now(timezone.utc) - timedelta(hours=2)))
+        db.commit()
+    assert client.post("/api/build", json={"blogId": blog_id}).status_code == 202
+    statuses = sorted(b["status"] for b in client.get(f"/api/blogs/{blog_id}/builds").json())
+    assert statuses == ["failed", "success"]
+
+
+def test_download_goes_through_cms(client):
+    from app.dependencies import get_builder
+    from app.main import app
+
+    class Fake:
+        def build(self, payload):
+            return {"blog": {"zipUrl": "http://builder.internal/artifacts/b1/blog.zip"}}
+
+        def download(self, path):
+            assert path == "/artifacts/b1/blog.zip"
+            return b"ZIPDATA"
+
+    app.dependency_overrides[get_builder] = lambda: Fake()
+    try:
+        blog_id = make_blog(client)
+        build_id = client.post("/api/build", json={"blogId": blog_id}).json()["id"]
+        result = client.get(f"/api/build/{build_id}").json()["result"]
+        assert result["blog"]["zipUrl"] == f"/api/build/{build_id}/download/blog"
+        res = client.get(result["blog"]["zipUrl"])
+        assert res.status_code == 200 and res.content == b"ZIPDATA"
+        assert client.get(f"/api/build/{build_id}/download/landing").status_code == 404
+    finally:
+        app.dependency_overrides.pop(get_builder, None)
+
+
+def test_cors_origins_parsed():
+    from app.config import Settings
+
+    assert Settings(cors_origins="https://a.vercel.app, https://b.com").cors_list == ["https://a.vercel.app", "https://b.com"]

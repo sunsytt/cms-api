@@ -1,5 +1,9 @@
 from app.clients.builder_client import BuilderClient
-from app.exceptions import ExternalServiceError, NotFoundError
+from datetime import timedelta
+from urllib.parse import urlparse
+
+from app.exceptions import ConflictError, ExternalServiceError, NotFoundError
+from app.models.timeutil import to_naive_utc, utcnow
 from app.models.entities import Build
 from app.models.schemas import (
     AboutRead,
@@ -19,6 +23,7 @@ from app.repositories.post_repository import PostRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.template_repository import TemplateRepository
 
+STALE_AFTER = timedelta(minutes=15)
 
 class BuildService:
     """Coordina la generación: arma el contenido, se lo pasa al Builder y registra el resultado.
@@ -90,15 +95,55 @@ class BuildService:
             "contact": ContactRead.model_validate(contact).model_dump(mode="json") if contact else None,
         }
 
-    def run(self, blog_id: int) -> Build:
+    def start(self, blog_id: int) -> tuple[Build, dict]:
+        """Registra una generación 'running' y devuelve (build, contenido). No llama al Builder."""
         content = self._collect_content(blog_id)
-        build = self.builds.start(blog_id)
+        running = self.builds.running_for_blog(blog_id)
+        if running is not None:
+            started = to_naive_utc(running.requested_at)
+            if utcnow() - started < STALE_AFTER:
+                raise ConflictError("Ya hay una generación en curso para este sitio")
+            # Quedó "running" por un reinicio del servidor: se marca como fallida y se continúa.
+            self.builds.finish(running, error="Generación interrumpida (el servidor se reinició)")
+        return self.builds.start(blog_id), content
+
+    def execute(self, build_id: int, content: dict) -> Build:
+        """Llama al Builder y guarda el resultado. Pensado para correr en segundo plano."""
+        build = self.get(build_id)
         try:
             result = self.builder.build(content)
         except ExternalServiceError as exc:
             self.builds.finish(build, error=exc.message)
             raise
-        return self.builds.finish(build, result=result)
+        except Exception as exc:  # noqa: BLE001
+            self.builds.finish(build, error=f"Error inesperado: {exc}")
+            raise
+        return self.builds.finish(build, result=self._with_proxy_links(build.id, result))
+
+    def run(self, blog_id: int) -> Build:
+        """Versión síncrona (la usa el programador de publicaciones)."""
+        build, content = self.start(blog_id)
+        return self.execute(build.id, content)
+
+    @staticmethod
+    def _with_proxy_links(build_id: int, result: dict) -> dict:
+        """Cambia los zipUrl del Builder por rutas del CMS; así el Builder puede ser privado."""
+        out = dict(result)
+        for kind in ("blog", "landing"):
+            part = out.get(kind)
+            if isinstance(part, dict) and part.get("zipUrl"):
+                part = dict(part)
+                part["builderPath"] = urlparse(part["zipUrl"]).path
+                part["zipUrl"] = f"/api/build/{build_id}/download/{kind}"
+                out[kind] = part
+        return out
+
+    def download(self, build_id: int, kind: str) -> tuple[bytes, str]:
+        build = self.get(build_id)
+        part = (build.result or {}).get(kind) if kind in ("blog", "landing") else None
+        if not isinstance(part, dict) or not part.get("builderPath"):
+            raise NotFoundError("Esta generación no tiene ese archivo")
+        return self.builder.download(part["builderPath"]), f"{kind}-{build_id}.zip"
 
     def get(self, build_id: int) -> Build:
         build = self.builds.get(build_id)

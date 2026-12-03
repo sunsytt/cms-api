@@ -37,7 +37,7 @@ app = FastAPI(title="API del CMS", version="0.2.0", lifespan=lifespan)
 # orígenes a su dominio real antes de desplegar.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=get_settings().cors_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )

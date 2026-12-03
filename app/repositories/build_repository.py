@@ -18,6 +18,11 @@ class BuildRepository(BaseRepository[Build]):
         build.error = error
         build.finished_at = datetime.now(timezone.utc)
         return self.save(build)
+    
+    def running_for_blog(self, blog_id: int) -> Build | None:
+        return self.db.scalar(
+            select(Build).where(Build.blog_id == blog_id, Build.status == "running").limit(1)
+        )    
 
     def list_by_blog(self, blog_id: int, limit: int = 20) -> list[Build]:
         query = (

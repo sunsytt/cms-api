@@ -2,11 +2,11 @@
 import logging
 from datetime import datetime, timedelta
 
-from app.exceptions import ExternalServiceError
 from app.models.timeutil import to_naive_utc, utcnow
 from app.repositories.build_repository import BuildRepository
 from app.repositories.post_repository import PostRepository
 from app.services.build_service import BuildService
+from app.exceptions import ConflictError, ExternalServiceError
 
 log = logging.getLogger("cms.scheduler")
 RETRY_AFTER = timedelta(minutes=10)  # si una generación automática falla, se reintenta pasado este tiempo
@@ -39,6 +39,8 @@ class ScheduleService:
                 self.build_service.run(blog_id)
                 built.append(blog_id)
                 log.info("Publicación programada: blog %s generado", blog_id)
+            except ConflictError:
+                continue  # ya hay una generación en curso; se revisa en la siguiente vuelta
             except ExternalServiceError as exc:
                 log.error("Publicación programada: falló la generación del blog %s: %s", blog_id, exc.message)
         return built
