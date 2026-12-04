@@ -9,8 +9,10 @@ class MetricsService:
         self.blogs = blogs
         self.metrics = metrics
 
-    def get(self, blog_id: int) -> MetricsRead:
+    def get(self, blog_id: int, days: int = 30) -> MetricsRead:
         if self.blogs.get(blog_id) is None:
             raise NotFoundError(f"El blog {blog_id} no existe")
-        data = self.metrics.get_metrics(blog_id)
-        return MetricsRead(blog_id=blog_id, visitas=data["visitas"], visitantesUnicos=data["visitantesUnicos"])
+        data = self.metrics.get_metrics(blog_id, days)
+        return MetricsRead.model_validate(
+            {**data, "blog_id": blog_id, "simulado": bool(getattr(self.metrics, "mock", False))}
+        )

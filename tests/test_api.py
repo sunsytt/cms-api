@@ -148,8 +148,57 @@ def test_metrics_with_mock_client(client):
     blog_id = make_blog(client)
     response = client.get(f"/api/metrics/{blog_id}")
     assert response.status_code == 200
-    assert set(response.json()) == {"blogId", "visitas", "visitantesUnicos"}
+    body = response.json()
+    assert {"blogId", "visitas", "visitantesUnicos", "dias", "porDia", "topArticulos", "referidores", "simulado"} <= set(body)
+    assert body["simulado"] is True and len(body["porDia"]) == 30
+    assert len(client.get(f"/api/metrics/{blog_id}?days=7").json()["porDia"]) == 7
+    assert client.get(f"/api/metrics/{blog_id}?days=0").status_code == 422    
     assert client.get("/api/metrics/999").status_code == 404
+
+def test_graphql_metrics_client_sends_key_and_parses(monkeypatch):
+    import httpx
+
+    from app.clients.metrics_client import GraphQLMetricsClient
+
+    seen = {}
+
+    def fake_post(url, json, headers, timeout):
+        seen.update(url=url, vars=json["variables"], headers=headers)
+        return httpx.Response(200, json={"data": {"metricas": {"visitas": 5}}}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    data = GraphQLMetricsClient("http://m/graphql", 5, "k").get_metrics(2, 14)
+    assert data == {"visitas": 5}
+    assert seen["vars"] == {"blogId": 2, "dias": 14} and seen["headers"] == {"X-API-Key": "k"}
+
+
+def test_build_payload_includes_metrics_script_when_configured(client):
+    from app.config import get_settings
+    from app.dependencies import get_builder
+    from app.main import app
+
+    received = {}
+
+    class Capture:
+        def build(self, payload):
+            received.update(payload)
+            return {"status": "ok"}
+
+        def download(self, path):
+            return b""
+
+    settings = get_settings()
+    app.dependency_overrides[get_builder] = lambda: Capture()
+    try:
+        blog_id = make_blog(client)
+        client.post("/api/build", json={"blogId": blog_id})
+        assert received["blog"]["metrics_script_url"] is None
+        settings.metrics_public_url = "https://metricas.example.com/"
+        client.post("/api/build", json={"blogId": blog_id})
+        assert received["blog"]["metrics_script_url"] == "https://metricas.example.com/beacon.js"
+    finally:
+        settings.metrics_public_url = ""
+        app.dependency_overrides.pop(get_builder, None)    
 
 
 ABOUT = {

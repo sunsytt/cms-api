@@ -1,6 +1,7 @@
 from app.clients.builder_client import BuilderClient
 from datetime import timedelta
 from urllib.parse import urlparse
+from app.config import get_settings
 
 from app.exceptions import ConflictError, ExternalServiceError, NotFoundError
 from app.models.timeutil import to_naive_utc, utcnow
@@ -79,6 +80,8 @@ class BuildService:
         blog_data["default_template"] = (
             used[blog.default_template_id].slug if blog.default_template_id in used else None
         )
+        public = get_settings().metrics_public_url.rstrip("/")
+        blog_data["metrics_script_url"] = f"{public}/beacon.js" if public else None
         return {
             "blog": blog_data,
             "posts": posts,

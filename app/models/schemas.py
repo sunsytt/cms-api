@@ -283,13 +283,38 @@ class BuildRead(ORMModel):
 
 
 # ------------------------------------------------------------------ Métricas
+class MetricsDay(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    fecha: str
+    visitas: int
+    visitantes_unicos: int = Field(alias="visitantesUnicos", serialization_alias="visitantesUnicos")
+
+
+class MetricsPage(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    ruta: str
+    visitas: int
+    visitantes_unicos: int = Field(alias="visitantesUnicos", serialization_alias="visitantesUnicos")
+
+
+class MetricsReferrer(BaseModel):
+    origen: str
+    visitas: int
+
+
 class MetricsRead(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     blog_id: int = Field(serialization_alias="blogId")
+    dias: int = 30
     visitas: int
     visitantes_unicos: int = Field(alias="visitantesUnicos", serialization_alias="visitantesUnicos")
-
+    por_dia: list[MetricsDay] = Field(default_factory=list, alias="porDia", serialization_alias="porDia")
+    top_articulos: list[MetricsPage] = Field(default_factory=list, alias="topArticulos", serialization_alias="topArticulos")
+    referidores: list[MetricsReferrer] = Field(default_factory=list)
+    simulado: bool = False  # true = datos de relleno (USE_MOCKS), no son analíticas reales
 
 # ----------------------------------------------------------------- Plantillas
 class BlockStyle(BaseModel):

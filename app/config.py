@@ -15,8 +15,14 @@ class Settings(BaseSettings):
     builder_api_key: str = ""
     # Orígenes permitidos por CORS, separados por coma. Ej: https://mi-cms.vercel.app
     cors_origins: str = "*"
+    # API de métricas: clave (X-API-Key) y dirección PÚBLICA de la que los blogs cargan beacon.js.
+    metrics_api_key: str = ""
+    metrics_public_url: str = ""  # ej. https://metricas.midominio.com ; vacío = los blogs no mandan visitas
+
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = 30
+
+    
 
     @property
     def cors_list(self) -> list[str]:
