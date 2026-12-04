@@ -8,6 +8,8 @@ from app.models.timeutil import to_iso_z, to_naive_utc, utcnow
 
 SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 HEX_PATTERN = r"^#[0-9A-Fa-f]{6}$"
+REPO_PATTERN = r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"  # usuario/repositorio
+BRANCH_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_-]*(?:[./][A-Za-z0-9_-]+)*$"  # sin "..", "//" ni espacios
 
 # Tipografías permitidas en las plantillas (nombre -> pila CSS). Solo estas: el Builder escribe
 # estos valores en CSS, así que nada que venga libre del usuario debe llegar ahí.
@@ -35,6 +37,9 @@ class BlogBase(BaseModel):
     description: str = ""
     site_url: str | None = Field(default=None, max_length=255)
     design: Literal["base", "journal"] = "base"
+    blog_repo: str | None = Field(default=None, pattern=REPO_PATTERN, max_length=140)
+    landing_repo: str | None = Field(default=None, pattern=REPO_PATTERN, max_length=140)
+    publish_branch: str = Field(default="main", pattern=BRANCH_PATTERN, max_length=80)
 
 class BlogCreate(BlogBase):
     pass
@@ -47,6 +52,9 @@ class BlogUpdate(BaseModel):
     site_url: str | None = Field(default=None, max_length=255)
     default_template_id: int | None = None
     design: Literal["base", "journal"] | None = None
+    blog_repo: str | None = Field(default=None, pattern=REPO_PATTERN, max_length=140)
+    landing_repo: str | None = Field(default=None, pattern=REPO_PATTERN, max_length=140)
+    publish_branch: str | None = Field(default=None, pattern=BRANCH_PATTERN, max_length=80)
 
 
 class BlogRead(BlogBase, ORMModel):

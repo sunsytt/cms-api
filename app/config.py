@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = 30
-
+    github_token: str = ""
     
 
     @property

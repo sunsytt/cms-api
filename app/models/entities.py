@@ -50,6 +50,10 @@ class Blog(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     site_url: Mapped[str | None] = mapped_column(String(255))
     design: Mapped[str] = mapped_column(String(20), default="base", server_default="base")    
+    # Dónde se publica en GitHub Pages ("usuario/repositorio") y en qué rama
+    blog_repo: Mapped[str | None] = mapped_column(String(140))
+    landing_repo: Mapped[str | None] = mapped_column(String(140))
+    publish_branch: Mapped[str] = mapped_column(String(80), default="main", server_default="main")
     # Plantilla que usan los artículos que no eligen una propia (None = diseño original del blog)
     default_template_id: Mapped[int | None] = mapped_column(
         ForeignKey("templates.id", ondelete="SET NULL")

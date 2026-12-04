@@ -37,7 +37,7 @@ class BlogService:
         blog = self.get(blog_id)
         if data.default_template_id is not None and self.templates.get(data.default_template_id) is None:
             raise NotFoundError(f"La plantilla {data.default_template_id} no existe")
-        apply_updates(blog, data, nullable=("site_url", "default_template_id"))
+        apply_updates(blog, data, nullable=("site_url", "default_template_id", "blog_repo", "landing_repo"))        
         try:
             return self.blogs.save(blog)
         except IntegrityError as exc:
