@@ -9,6 +9,11 @@ from app.dependencies import make_build_service
 from app.repositories.build_repository import BuildRepository
 from app.repositories.post_repository import PostRepository
 from app.services.schedule_service import ScheduleService
+from app.clients.github_client import get_github_client
+from app.exceptions import ExternalServiceError
+from app.repositories.blog_repository import BlogRepository
+from app.services.publish_service import PublishService
+
 
 log = logging.getLogger("cms.scheduler")
 
@@ -37,5 +42,12 @@ class Scheduler:
     def tick() -> list[int]:
         builder = get_builder_client(get_settings())
         with SessionLocal() as db:
-            service = ScheduleService(PostRepository(db), BuildRepository(db), make_build_service(db, builder))
+            build_service = make_build_service(db, builder)
+            try:
+                publisher = PublishService(
+                    BlogRepository(db), BuildRepository(db), build_service, get_github_client(get_settings())
+                )
+            except ExternalServiceError:  # sin GITHUB_TOKEN: solo se genera, como antes
+                publisher = None
+            service = ScheduleService(PostRepository(db), BuildRepository(db), build_service, publisher)
             return service.run_due()
