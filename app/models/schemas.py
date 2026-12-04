@@ -34,7 +34,7 @@ class BlogBase(BaseModel):
     slug: str = Field(pattern=SLUG_PATTERN, max_length=120)
     description: str = ""
     site_url: str | None = Field(default=None, max_length=255)
-
+    design: Literal["base", "journal"] = "base"
 
 class BlogCreate(BlogBase):
     pass
@@ -46,6 +46,7 @@ class BlogUpdate(BaseModel):
     description: str | None = None
     site_url: str | None = Field(default=None, max_length=255)
     default_template_id: int | None = None
+    design: Literal["base", "journal"] | None = None
 
 
 class BlogRead(BlogBase, ORMModel):

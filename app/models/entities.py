@@ -49,6 +49,7 @@ class Blog(Base):
     slug: Mapped[str] = mapped_column(String(120), unique=True)
     description: Mapped[str] = mapped_column(Text, default="")
     site_url: Mapped[str | None] = mapped_column(String(255))
+    design: Mapped[str] = mapped_column(String(20), default="base", server_default="base")    
     # Plantilla que usan los artículos que no eligen una propia (None = diseño original del blog)
     default_template_id: Mapped[int | None] = mapped_column(
         ForeignKey("templates.id", ondelete="SET NULL")
