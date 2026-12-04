@@ -21,6 +21,12 @@ class Settings(BaseSettings):
 
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = 30
+    # Acceso al panel: contraseña única, sin usuarios. Vacía = sin protección (solo para desarrollo local).
+    admin_password: str = ""
+    # Clave para firmar las sesiones. Si se deja vacía se deriva de la contraseña (cambiarla cierra las sesiones).
+    auth_secret: str = ""
+    auth_session_hours: int = 12
+
     github_token: str = ""
     
 

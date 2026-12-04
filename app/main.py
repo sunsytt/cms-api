@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -14,8 +14,10 @@ from app.controllers import (
     post_controller,
     project_controller,
     template_controller,
+    auth_controller,
 )
 from app.config import get_settings
+from app.auth import require_auth
 from app.exceptions import ConflictError, ExternalServiceError, NotFoundError
 from app.scheduler import Scheduler
 
@@ -53,7 +55,8 @@ for module in (
     metrics_controller,
     template_controller,
 ):
-    app.include_router(module.router)
+    app.include_router(module.router, dependencies=[Depends(require_auth)])
+app.include_router(auth_controller.router)  # el inicio de sesión es la única ruta abierta (además de /health)
 
 
 @app.exception_handler(NotFoundError)

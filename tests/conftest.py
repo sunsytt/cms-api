@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 os.environ.setdefault("SCHEDULER_ENABLED", "false")  # las pruebas no arrancan hilos
 
 import app.models  # noqa: F401
+from app.config import get_settings
 from app.clients.builder_client import BuilderClient
 from app.database import Base, get_db
 from app.dependencies import get_builder
@@ -16,6 +17,10 @@ from app.dependencies import get_builder, get_session_factory
 from app.exceptions import ExternalServiceError
 from app.main import app
 
+@pytest.fixture(autouse=True)
+def _panel_sin_contrasena(monkeypatch):
+    """Las pruebas no dependen del ADMIN_PASSWORD del .env local; las de acceso la fijan por su cuenta."""
+    monkeypatch.setattr(get_settings(), "admin_password", "")
 
 @pytest.fixture()
 def testing_session():
