@@ -2,6 +2,7 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.clients.github_client import GitHubClient, get_github_client
 from app.clients.builder_client import BuilderClient, get_builder_client
 from app.clients.metrics_client import MetricsClient, get_metrics_client
 from app.config import Settings, get_settings
@@ -23,11 +24,14 @@ from app.services.metrics_service import MetricsService
 from app.services.post_service import PostService
 from app.services.project_service import ProjectService
 from app.services.template_service import TemplateService
+from app.services.publish_service import PublishService
 
 
 def get_builder(settings: Settings = Depends(get_settings)) -> BuilderClient:
     return get_builder_client(settings)
 
+def get_github(settings: Settings = Depends(get_settings)) -> GitHubClient:
+    return get_github_client(settings)
 
 def get_metrics(settings: Settings = Depends(get_settings)) -> MetricsClient:
     return get_metrics_client(settings)
@@ -104,3 +108,12 @@ def get_metrics_service(
     db: Session = Depends(get_db), metrics: MetricsClient = Depends(get_metrics)
 ) -> MetricsService:
     return MetricsService(BlogRepository(db), metrics)
+
+def get_publish_service(
+    db: Session = Depends(get_db),
+    builder: BuilderClient = Depends(get_builder),
+    github: GitHubClient = Depends(get_github),
+) -> PublishService:
+    return PublishService(
+        BlogRepository(db), BuildRepository(db), make_build_service(db, builder), github
+    )
