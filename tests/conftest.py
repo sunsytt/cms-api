@@ -18,9 +18,19 @@ from app.exceptions import ExternalServiceError
 from app.main import app
 
 @pytest.fixture(autouse=True)
-def _panel_sin_contrasena(monkeypatch):
-    """Las pruebas no dependen del ADMIN_PASSWORD del .env local; las de acceso la fijan por su cuenta."""
-    monkeypatch.setattr(get_settings(), "admin_password", "")
+def _ajustes_de_prueba(monkeypatch):
+    """Las pruebas no dependen del .env local: siempre corren en modo simulado y sin claves.
+    Las pruebas que necesitan un valor (contraseña, token...) lo fijan por su cuenta."""
+    settings = get_settings()
+    for name, value in {
+        "use_mocks": True,
+        "admin_password": "",
+        "builder_api_key": "",
+        "metrics_api_key": "",
+        "metrics_public_url": "",
+        "github_token": "",
+    }.items():
+        monkeypatch.setattr(settings, name, value)
 
 @pytest.fixture()
 def testing_session():
